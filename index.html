@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#0b0d10" />
+    <title>Aurum — Daily Gold Signals</title>
+    <link rel="preconnect" href="https://s3.tradingview.com" />
+    <link rel="stylesheet" href="styles.css" />
+    <script src="strategy.js" defer></script>
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <a class="brand" href="#" aria-label="Aurum home">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>AURUM<span class="brand-period">.</span></span>
+        </a>
+
+        <div class="nav-label">WORKSPACE</div>
+        <nav class="nav-list">
+          <a class="nav-item is-active" href="#overview">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+            Overview
+          </a>
+          <a class="nav-item" href="#market-chart">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 18V6m0 12h16M7 15l4-4 3 2 5-6"/></svg>
+            Live chart
+          </a>
+          <a class="nav-item" href="#history">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/><circle cx="18" cy="17" r="3"/></svg>
+            Signal history
+          </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+          <div class="sidebar-note">
+            <span class="note-dot"></span>
+            <div><strong>Strategy online</strong><small>EMA 9/21 · RSI 14</small></div>
+          </div>
+          <div class="sidebar-version">AURUM TERMINAL <span>v1.0</span></div>
+        </div>
+      </aside>
+
+      <main class="main-content" id="overview">
+        <header class="topbar">
+          <div class="breadcrumb"><span>MARKETS</span><span class="crumb-slash">/</span><strong>GOLD SIGNALS</strong></div>
+          <div class="topbar-actions">
+            <div class="session-pill"><span class="session-dot"></span><span id="session-name">LONDON OPEN</span><span class="session-clock" id="session-clock">08:00 UTC</span></div>
+            <button class="icon-button" id="settings-toggle" aria-label="Open signal settings" title="Signal settings">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Z"/><path d="m19.4 15 .1.1a1.7 1.7 0 0 1-2.4 2.4l-.1-.1a1.7 1.7 0 0 0-2.9 1.2v.2a1.7 1.7 0 0 1-3.4 0v-.2a1.7 1.7 0 0 0-2.9-1.2l-.1.1a1.7 1.7 0 0 1-2.4-2.4l.1-.1a1.7 1.7 0 0 0-1.2-2.9H4a1.7 1.7 0 0 1 0-3.4h.2a1.7 1.7 0 0 0 1.2-2.9l-.1-.1a1.7 1.7 0 0 1 2.4-2.4l.1.1a1.7 1.7 0 0 0 2.9-1.2V2a1.7 1.7 0 0 1 3.4 0v.2a1.7 1.7 0 0 0 2.9 1.2l.1-.1a1.7 1.7 0 0 1 2.4 2.4l-.1.1a1.7 1.7 0 0 0 1.2 2.9h.2a1.7 1.7 0 0 1 0 3.4h-.2a1.7 1.7 0 0 0-1.2 2.9Z"/></svg>
+            </button>
+            <div class="avatar" aria-label="User profile">A</div>
+          </div>
+        </header>
+
+        <section class="page-heading">
+          <div>
+            <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY MARKET BRIEFING</div>
+            <h1>Gold signal <span>dashboard</span></h1>
+            <p class="page-subtitle">A disciplined read on XAU/USD. One setup, once a day.</p>
+          </div>
+          <div class="heading-date">
+            <span class="date-label">TODAY · UTC</span>
+            <strong id="today-date">—</strong>
+          </div>
+        </section>
+
+        <section class="market-strip" aria-label="Market overview">
+          <div class="market-symbol">
+            <div class="gold-icon">Au</div>
+            <div><span class="instrument-name">Gold / US Dollar</span><strong>XAU/USD <span class="instrument-market">SPOT</span></strong></div>
+          </div>
+          <div class="market-stat">
+            <span>LAST PRICE <i class="live-indicator"></i></span>
+            <strong id="market-price">—</strong>
+          </div>
+          <div class="market-stat">
+            <span>5M CHANGE</span>
+            <strong class="positive" id="market-change">—</strong>
+          </div>
+          <div class="market-stat market-data-status">
+            <span>DATA SOURCE</span>
+            <strong><span class="demo-dot"></span> Demo snapshot</strong>
+          </div>
+          <button class="text-button refresh-button" id="refresh-button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.6 9a7 7 0 0 1 11.8-2L20 12M4 12l2.6 5a7 7 0 0 0 11.8-2"/></svg>
+            Recalculate
+          </button>
+        </section>
+
+        <div class="dashboard-grid">
+          <section class="signal-card panel" aria-labelledby="signal-title">
+            <div class="panel-heading signal-heading">
+              <div>
+                <div class="section-kicker">DAILY SIGNAL <span class="demo-tag">DEMO</span></div>
+                <h2 id="signal-title">Today's read</h2>
+              </div>
+              <span class="signal-date" id="signal-date">—</span>
+            </div>
+            <div class="signal-status wait-status" id="signal-status">
+              <span class="status-icon" id="status-icon">—</span>
+              <div><strong id="signal-direction">WAIT</strong><span id="signal-summary">Waiting for aligned conditions</span></div>
+              <span class="status-badge" id="status-badge">NO TRADE</span>
+            </div>
+
+            <div class="entry-instruction wait-entry" id="entry-instruction" role="status">No entry until a 15-minute signal is confirmed.</div>
+
+            <div class="signal-levels">
+              <div><span id="entry-label">ENTRY PRICE</span><strong id="entry-price">—</strong></div>
+              <div><span>STOP LOSS <small>SL</small></span><strong class="level-stop" id="stop-price">—</strong></div>
+              <div><span>TP1 <small>1R</small></span><strong class="level-target" id="tp1-price">—</strong></div>
+              <div><span>TP2 <small>2R</small></span><strong class="level-target" id="tp2-price">—</strong></div>
+              <div><span>TP3 <small>3R</small></span><strong class="level-target" id="tp3-price">—</strong></div>
+            </div>
+
+            <div class="position-preview buy-position" id="position-preview" aria-label="Trade plan" hidden>
+              <div class="position-heading" id="position-heading">TRADE PLAN</div>
+              <div class="position-zone position-profit">
+                <div><span>TP1 · 1R</span><strong id="position-tp1">—</strong></div>
+                <div><span>TP2 · 2R</span><strong id="position-tp2">—</strong></div>
+                <div><span>TP3 · 3R</span><strong id="position-tp3">—</strong></div>
+              </div>
+              <div class="position-entry"><span>ENTRY</span><strong id="position-entry">—</strong></div>
+              <div class="position-zone position-risk"><span>STOP LOSS</span><strong id="position-stop">—</strong></div>
+            </div>
+
+            <div class="signal-meta">
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg> Evaluated <strong id="evaluated-at">—</strong></span>
+              <span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 4 7v5c0 4.5 3.4 7.4 8 8.5 4.6-1.1 8-4 8-8.5V7l-8-3.5Z"/><path d="m9 12 2 2 4-4"/></svg> TP ladder <strong>1R / 2R / 3R</strong></span>
+            </div>
+          </section>
+
+          <section class="checklist-card panel" aria-labelledby="checklist-title">
+            <div class="panel-heading">
+              <div><div class="section-kicker">SIGNAL CHECKLIST</div><h2 id="checklist-title">Confirmation</h2></div>
+              <span class="live-label"><span></span> CALCULATED</span>
+            </div>
+            <div class="checklist">
+              <div class="check-row">
+                <div class="check-indicator" id="ema-cross-icon">—</div>
+                <div class="check-copy"><strong>EMA crossover</strong><span id="ema-cross-description">EMA 9 vs EMA 21</span></div>
+                <div class="check-values"><strong id="ema9-value">—</strong><span>EMA 9</span></div>
+                <div class="check-values"><strong id="ema21-value">—</strong><span>EMA 21</span></div>
+                <span class="check-result" id="ema-result">WAIT</span>
+              </div>
+              <div class="check-row">
+                <div class="check-indicator" id="rsi-icon">—</div>
+                <div class="check-copy"><strong>RSI confirmation</strong><span>Momentum filter · 14 periods</span></div>
+                <div class="rsi-meter"><div class="rsi-track"><span id="rsi-marker"></span></div><div class="rsi-scale"><span>30</span><span>50</span><span>70</span></div></div>
+                <div class="check-values"><strong id="rsi-value">—</strong><span>RSI (14)</span></div>
+                <span class="check-result" id="rsi-result">WAIT</span>
+              </div>
+            </div>
+            <div class="checklist-foot"><span class="data-source-dot"></span><span id="candle-count">Indicators calculated from demo 15-minute candles</span><span class="foot-timeframe">15m</span></div>
+          </section>
+        </div>
+
+        <section class="chart-card panel" id="market-chart" aria-labelledby="chart-title">
+          <div class="panel-heading chart-heading">
+            <div><div class="section-kicker">MARKET STRUCTURE</div><h2 id="chart-title">XAU/USD <span class="chart-timeframe" id="chart-timeframe">· 15 minute</span></h2></div>
+            <div class="chart-legend">
+              <div class="interval-picker" role="group" aria-label="Chart timeframe">
+                <button class="interval-button" type="button" data-interval="5" aria-pressed="false">5m</button>
+                <button class="interval-button is-active" type="button" data-interval="15" aria-pressed="true">15m</button>
+                <button class="interval-button" type="button" data-interval="60" aria-pressed="false">1h</button>
+                <button class="interval-button" type="button" data-interval="240" aria-pressed="false">4h</button>
+              </div>
+              <span><i class="legend-ema9"></i>EMA 9</span><span><i class="legend-ema21"></i>EMA 21</span><span><i class="legend-rsi"></i>RSI 14</span>
+              <a id="open-chart-link" href="https://www.tradingview.com/chart/?symbol=OANDA%3AXAUUSD&interval=15" target="_blank" rel="noreferrer">OPEN CHART ↗</a>
+              <button class="fullscreen-button" id="fullscreen-toggle" type="button" aria-label="Open chart fullscreen" aria-pressed="false" title="Open chart fullscreen">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4H4v4M16 4h4v4M20 16v4h-4M4 16v4h4"/><path d="M4 4l6 6m10-6-6 6m6 10-6-6M4 20l6-6"/></svg>
+                <span class="fullscreen-label">FULL SCREEN</span>
+              </button>
+            </div>
+          </div>
+          <div class="chart-widget" id="tradingview-widget" aria-label="TradingView XAU/USD fifteen-minute chart">
+            <div class="chart-loading">
+              <span class="chart-loader"></span>
+              <span>Connecting to TradingView chart…</span>
+            </div>
+          </div>
+          <div class="chart-caption"><span><span class="live-indicator"></span> TradingView · OANDA: XAU/USD · <span id="chart-caption-interval">15m</span></span><span>EMA 9 / 21 · RSI 14</span></div>
+        </section>
+
+        <section class="lower-grid">
+          <section class="history-card panel" id="history" aria-labelledby="history-title">
+            <div class="panel-heading">
+              <div><div class="section-kicker">TRACK RECORD</div><h2 id="history-title">Signal history</h2></div>
+              <span class="history-range">LAST 5 BUY / SELL SIGNALS</span>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>DATE</th><th>DIRECTION</th><th>ENTRY</th><th>STOP LOSS</th><th>TP1</th><th>TP2</th><th>TP3</th><th>RSI</th><th>RESULT</th></tr></thead>
+                <tbody id="history-body"></tbody>
+              </table>
+            </div>
+            <div class="empty-history" id="history-empty" hidden>No BUY or SELL signals found in the available candle history.</div>
+            <div class="history-foot" id="history-status" role="status" aria-live="polite">Loading recent live signal history…</div>
+          </section>
+
+          <section class="performance-card panel" aria-labelledby="performance-title">
+            <div class="panel-heading">
+              <div><div class="section-kicker">STRATEGY PERFORMANCE</div><h2 id="performance-title">At a glance</h2></div>
+              <span class="performance-icon">↗</span>
+            </div>
+            <div class="performance-metrics">
+              <div><span>WIN RATE</span><strong id="win-rate">—</strong><small id="win-rate-caption">—</small></div>
+              <div><span>TOTAL R</span><strong class="r-total" id="total-r">—</strong><small>Closed TP2 outcomes</small></div>
+            </div>
+            <div class="performance-note">Calculated from the displayed history; past performance is not predictive.</div>
+          </section>
+        </section>
+
+        <section class="automation-card panel" id="automation" aria-labelledby="automation-title">
+          <div class="automation-intro">
+            <div class="automation-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4"/></svg>
+            </div>
+            <div><div class="section-kicker">VERCEL SCHEDULE</div><h2 id="automation-title">Daily email delivery</h2><p>One XAU/USD signal email every day.</p></div>
+          </div>
+          <div class="automation-controls">
+            <div class="schedule-badge"><span class="session-dot"></span> DAILY · 08:00 UTC</div>
+            <p class="deployment-note">After production deployment, set <code>ALERT_EMAIL_TO</code>, <code>TWELVE_DATA_API_KEY</code>, <code>RESEND_API_KEY</code>, <code>RESEND_FROM</code>, and <code>CRON_SECRET</code> in Vercel Environment Variables. Setup steps are in <strong>README.md</strong>.</p>
+          </div>
+        </section>
+
+        <footer class="page-footer">
+          <div class="footer-brand"><span class="footer-mark">A</span><span>AURUM<span class="brand-period">.</span> <small>DAILY SIGNALS</small></span></div>
+          <p>Signals are for educational purposes only and are not financial advice. Trading gold and other leveraged products involves substantial risk and may result in loss of capital. Always do your own research.</p>
+          <span class="footer-time">ALL TIMES UTC</span>
+        </footer>
+      </main>
+    </div>
+
+    <dialog class="settings-dialog" id="settings-dialog" aria-labelledby="settings-title">
+      <form method="dialog" class="settings-form" id="settings-form">
+        <div class="dialog-header"><div><div class="section-kicker">PREFERENCES</div><h2 id="settings-title">Signal settings</h2></div><button class="icon-button close-dialog" value="cancel" aria-label="Close settings">×</button></div>
+        <label>Session open
+          <select id="session-select">
+            <option value="08:00|London Open">London Open · 08:00 UTC</option>
+            <option value="13:30|New York Open">New York Open · 13:30 UTC</option>
+            <option value="custom|Custom">Custom time · UTC</option>
+          </select>
+        </label>
+        <label id="custom-time-row" hidden>Custom time (UTC)<input id="custom-time" type="time" value="08:00" /></label>
+        <label>Stop-loss buffer
+          <select id="stop-method"><option value="swing">Recent swing high / low (5 candles)</option><option value="atr">ATR buffer (0.5 × ATR 14)</option></select>
+        </label>
+        <div class="settings-note">These preferences affect the browser demo. Production email timing is controlled by the Vercel cron schedule in vercel.json (currently 08:00 UTC); change that schedule and redeploy to move the daily email.</div>
+        <div class="dialog-actions"><button class="secondary-button" value="cancel">Cancel</button><button class="primary-button" id="save-settings" value="default">Save settings</button></div>
+      </form>
+    </dialog>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  </body>
+</html>
