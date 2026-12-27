@@ -25,6 +25,7 @@ const numberFormat = new Intl.NumberFormat("en-US", {
 const { calculateSignal } = window.AurumStrategy;
 let settings = loadSettings();
 let lastSignal = null;
+let lastSignalIsDemo = false;
 let toastTimer;
 let chartInterval = String(SIGNAL_INTERVAL_MINUTES);
 let chartLoadTimer;
@@ -99,6 +100,7 @@ function setIndicatorResult(elementId, status, label) {
 
 function renderSignal(signal, { demo = false } = {}) {
   lastSignal = signal;
+  lastSignalIsDemo = demo;
   const date = new Date(signal.time * 1000);
   const status = document.getElementById("signal-status");
   status.classList.remove("buy-status", "sell-status", "wait-status");
@@ -170,6 +172,42 @@ function renderSignal(signal, { demo = false } = {}) {
   document.getElementById("market-change").textContent = demo ? "Sample data" : "Live feed";
   document.querySelector(".market-data-status > strong").textContent = demo ? "Demo snapshot" : "Live feed";
   document.querySelector(".demo-tag").textContent = demo ? "DEMO" : "LIVE";
+}
+
+async function loadLatestSignal({ notify = false } = {}) {
+  const previousSignal = lastSignal;
+  const previousWasDemo = lastSignalIsDemo;
+  try {
+    const response = await fetch("/api/latest-signal", { cache: "no-store" });
+    let payload;
+    try {
+      payload = await response.json();
+    } catch {
+      throw new Error("The live signal service returned an invalid response.");
+    }
+    if (!response.ok) throw new Error(payload.error || `Signal request failed (${response.status}).`);
+    if (!payload.signal || !["BUY", "SELL", "WAIT"].includes(payload.signal.direction)) {
+      throw new Error("The live signal service returned an invalid signal.");
+    }
+
+    renderSignal(payload.signal);
+    if (!previousWasDemo && previousSignal && payload.signal.direction !== "WAIT" &&
+        (payload.signal.direction !== previousSignal.direction || payload.signal.time !== previousSignal.time)) {
+      showToast(`New ${payload.signal.direction} signal on the completed 15-minute candle.`);
+    } else if (notify) {
+      showToast(`Live signal refreshed: ${payload.signal.direction}.`);
+    }
+    return true;
+  } catch (error) {
+    console.error("Could not load the latest live signal.", error);
+    if (lastSignalIsDemo) {
+      document.querySelector(".market-data-status > strong").textContent = "Live unavailable · demo only";
+    } else {
+      document.querySelector(".market-data-status > strong").textContent = "Live update failed · last signal shown";
+    }
+    if (notify) showToast(`Could not refresh live signal: ${error.message}`);
+    return false;
+  }
 }
 
 function renderHistory(history) {
@@ -421,12 +459,7 @@ async function recalculate() {
   const button = document.getElementById("refresh-button");
   button.disabled = true;
   try {
-    const candles = createDemoCandles();
-    renderSignal(calculateSignal(candles), { demo: true });
-    showToast("Demo signal recalculated. Connect a market data API for live signals.");
-  } catch (error) {
-    console.error("Signal calculation failed.", error);
-    showToast(`Could not calculate signal: ${error.message}`);
+    await loadLatestSignal({ notify: true });
   } finally {
     button.disabled = false;
   }
@@ -450,7 +483,7 @@ function initializeSettings() {
     };
     if (!settings.sessionTime || !saveLocal(STORAGE_KEYS.settings, settings)) return;
     syncSettingsForm();
-    if (lastSignal) renderSignal(calculateSignal(createDemoCandles()), { demo: true });
+    if (lastSignal) void loadLatestSignal();
     dialog.close();
     showToast("Signal settings saved.");
   });
@@ -468,6 +501,9 @@ function initialize() {
   loadSignalHistory();
   const candles = createDemoCandles();
   renderSignal(calculateSignal(candles), { demo: true });
+  document.querySelector(".market-data-status > strong").textContent = "Connecting to live data…";
+  void loadLatestSignal();
+  window.setInterval(() => void loadLatestSignal(), 60_000);
   initializeChartControls();
   loadTradingView();
   document.getElementById("refresh-button").addEventListener("click", recalculate);

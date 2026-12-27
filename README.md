@@ -4,6 +4,8 @@ Dark-mode XAU/USD dashboard and Vercel daily email signal.
 
 The dashboard embeds TradingView's Advanced Chart for OANDA:XAUUSD, with its native chart and drawing toolbars, EMA 9/21, and RSI 14. The dashboard controls switch between 5m, 15m, 1h, and 4h and support fullscreen. If a browser blocks the embedded chart, use the in-card link to open TradingView directly. The signal card shows a directional Entry/SL/TP1–TP3 position plan; the cross-origin TradingView chart cannot be automatically annotated by the dashboard, so use its Long/Short Position drawing tool to overlay one on the chart. Signals are evaluated from completed 15-minute candles.
 
+The latest-signal card fetches `/api/latest-signal` when the dashboard opens and refreshes once per minute. This requires `TWELVE_DATA_API_KEY` on Vercel, but does not require Resend or email settings. If live data is unavailable, the card stays clearly marked as demo-only or shows the last available live signal.
+
 ## Daily email
 
 The production Vercel Cron calls `/api/daily-signal` daily at 08:00 UTC. It fetches completed 15-minute XAU/USD candles from Twelve Data, applies the shared EMA 9/21 + RSI 14 strategy, and emails the result through Resend.
