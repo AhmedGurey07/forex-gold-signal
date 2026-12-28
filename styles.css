@@ -181,6 +181,22 @@ h1 span { color: #949ba4; font-weight: 400; }
 .data-source-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
 .foot-timeframe { margin-left: auto; padding: 3px 5px; border: 1px solid var(--border); border-radius: 3px; color: #a6adb5; font: 8px var(--mono); }
 
+.strategy-ranking { margin-top: 14px; padding: 17px 19px 13px; }
+.ranking-note { color: #79828c; font: 8px var(--mono); }
+.strategy-list { display: grid; gap: 5px; margin: 13px 0 0; padding: 0; list-style: none; }
+.strategy-item { display: grid; grid-template-columns: 28px minmax(0,1fr) 63px 66px; align-items: center; gap: 10px; min-height: 43px; padding: 6px 9px; border: 1px solid transparent; border-radius: 5px; background: #14181d; }
+.strategy-item.is-top-ranked { border-color: rgba(245,158,11,.28); background: rgba(245,158,11,.055); }
+.strategy-rank { color: #6f7882; font: 9px var(--mono); }
+.strategy-details { display: grid; gap: 4px; min-width: 0; }
+.strategy-details strong { overflow: hidden; color: #d3d8de; font-size: 10px; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.strategy-details > span { overflow: hidden; color: #78818b; font-size: 8px; text-overflow: ellipsis; white-space: nowrap; }
+.strategy-direction { justify-self: center; min-width: 46px; padding: 4px 5px; border: 1px solid var(--border); border-radius: 3px; color: #929aa4; text-align: center; font: 8px var(--mono); }
+.strategy-direction.buy { border-color: rgba(57,201,138,.25); color: var(--green); }
+.strategy-direction.sell { border-color: rgba(239,98,106,.25); color: var(--red); }
+.strategy-score { color: #bac1c8; text-align: right; font: 9px var(--mono); }
+.strategy-list-empty { padding: 12px 0; color: var(--muted); font-size: 10px; }
+.strategy-disclaimer { margin-top: 10px; color: #707984; font-size: 8px; line-height: 1.5; }
+
 .chart-card { margin-top: 14px; overflow: hidden; }
 .chart-heading { align-items: center; padding: 17px 19px 12px; }
 .chart-heading h2 { font-size: 14px; }
@@ -337,7 +353,7 @@ td { padding: 9px; border-top: 1px solid var(--border-soft); color: #c5cbd2; fon
   .market-data-status { min-width: 110px; }
   .market-data-status > strong { font-size: 8px; }
   .refresh-button { margin-left: auto; padding-right: 0; font-size: 8px; }
-  .dashboard-grid, .lower-grid, .chart-card, .automation-card { margin-top: 10px; }
+  .dashboard-grid, .strategy-ranking, .lower-grid, .chart-card, .automation-card { margin-top: 10px; }
   .signal-card, .checklist-card { padding: 15px 13px 12px; }
   .panel-heading h2 { font-size: 14px; }
   .signal-status { gap: 8px; margin-top: 14px; padding: 10px; }
@@ -358,6 +374,13 @@ td { padding: 9px; border-top: 1px solid var(--border-soft); color: #c5cbd2; fon
   .check-values strong { font-size: 9px; }
   .check-result { min-width: 34px; font-size: 7px; }
   .rsi-meter { display: none; }
+  .strategy-ranking { padding: 14px 12px 11px; }
+  .ranking-note { max-width: 105px; text-align: right; line-height: 1.4; }
+  .strategy-item { grid-template-columns: 22px minmax(0,1fr) 47px 52px; gap: 6px; padding: 6px; }
+  .strategy-details strong { font-size: 8px; }
+  .strategy-details > span { font-size: 7px; }
+  .strategy-direction { min-width: 39px; font-size: 7px; }
+  .strategy-score { font-size: 8px; }
   .chart-heading { align-items: flex-start; flex-direction: column; gap: 12px; padding: 15px 13px 10px; }
   .chart-legend { flex-wrap: wrap; gap: 9px 14px; font-size: 8px; }
   .chart-widget { height: 360px; min-height: 300px; }

@@ -43,13 +43,31 @@ function makeWaitSignal(now, reason) {
 function formatEmail(signal) {
   const checkedAt = utcTimestamp(new Date(signal.time * 1000));
   const lines = [
-    "AURUM · XAU/USD · 15-minute strategy",
+    "AURUM · XAU/USD · ranked 15-minute strategy scan",
     `Daily signal: ${signal.direction}`,
     `Checked: ${checkedAt}`,
     ""
   ];
 
   if (signal.reason) lines.push(signal.reason, "");
+  if (signal.selectedStrategy) {
+    lines.push(`Top-ranked method: ${signal.selectedStrategy} · setup score ${signal.setupScore}/100.`);
+  } else if (signal.topCandidate && signal.topCandidate.direction !== "WAIT") {
+    lines.push(
+      `Strongest candidate: ${signal.topCandidate.name} · ${signal.topCandidate.direction} · ` +
+      `${signal.topCandidate.score}/100 (minimum ${signal.minimumSignalScore}).`
+    );
+  }
+  if (Array.isArray(signal.rankedStrategies)) {
+    lines.push(
+      "",
+      "Ranked strategy scan (heuristic setup scores, not probabilities):",
+      ...signal.rankedStrategies.map((candidate, index) =>
+        `${index + 1}. ${candidate.name}: ${candidate.direction}${candidate.score ? ` · ${candidate.score}/100` : ""} — ${candidate.reason}`
+      ),
+      ""
+    );
+  }
   if (signal.direction === "WAIT") {
     lines.push("No entry, stop loss, or take-profit levels are issued.");
   } else {
@@ -124,7 +142,7 @@ module.exports = async function dailySignalHandler(request, response) {
     } else {
       signal = calculateSignal(completed, { stopMethod: process.env.STOP_METHOD === "atr" ? "atr" : "swing" });
       if (signal.direction === "WAIT") {
-        signal.reason = "The EMA crossover and RSI confirmation did not align. No trade today.";
+        signal.reason = `No strategy reached the minimum setup score of ${signal.minimumSignalScore}. No trade today.`;
       }
     }
   } catch (error) {
@@ -140,5 +158,11 @@ module.exports = async function dailySignalHandler(request, response) {
   }
 
   console.info(`Daily XAU/USD ${signal.direction} email sent for ${date}.`);
-  return response.status(200).json({ sent: true, direction: signal.direction, date });
+  return response.status(200).json({
+    sent: true,
+    direction: signal.direction,
+    selectedStrategy: signal.selectedStrategy || null,
+    setupScore: signal.setupScore || null,
+    date
+  });
 };

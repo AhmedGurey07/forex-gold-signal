@@ -37,7 +37,7 @@
         <div class="sidebar-bottom">
           <div class="sidebar-note">
             <span class="note-dot"></span>
-            <div><strong>Strategy online</strong><small>EMA 9/21 · RSI 14</small></div>
+            <div><strong>Strategy online</strong><small>9 ranked methods · XAU/USD</small></div>
           </div>
           <div class="sidebar-version">AURUM TERMINAL <span>v1.0</span></div>
         </div>
@@ -59,7 +59,7 @@
           <div>
             <div class="eyebrow"><span class="eyebrow-line"></span> YOUR DAILY MARKET BRIEFING</div>
             <h1>Gold signal <span>dashboard</span></h1>
-            <p class="page-subtitle">A disciplined read on XAU/USD. One setup, once a day.</p>
+            <p class="page-subtitle">A ranked read across nine methods. One XAU/USD setup per day.</p>
           </div>
           <div class="heading-date">
             <span class="date-label">TODAY · UTC</span>
@@ -140,7 +140,7 @@
             <div class="checklist">
               <div class="check-row">
                 <div class="check-indicator" id="ema-cross-icon">—</div>
-                <div class="check-copy"><strong>EMA crossover</strong><span id="ema-cross-description">EMA 9 vs EMA 21</span></div>
+                <div class="check-copy"><strong>EMA trend + RSI</strong><span id="ema-cross-description">EMA 9 vs EMA 21</span></div>
                 <div class="check-values"><strong id="ema9-value">—</strong><span>EMA 9</span></div>
                 <div class="check-values"><strong id="ema21-value">—</strong><span>EMA 21</span></div>
                 <span class="check-result" id="ema-result">WAIT</span>
@@ -156,6 +156,17 @@
             <div class="checklist-foot"><span class="data-source-dot"></span><span id="candle-count">Indicators calculated from demo 15-minute candles</span><span class="foot-timeframe">15m</span></div>
           </section>
         </div>
+
+        <section class="strategy-ranking panel" aria-labelledby="strategy-ranking-title">
+          <div class="panel-heading">
+            <div><div class="section-kicker">MULTI-STRATEGY SCAN</div><h2 id="strategy-ranking-title">Ranked setups</h2></div>
+            <span class="ranking-note">Heuristic setup score · not a probability</span>
+          </div>
+          <ol class="strategy-list" id="strategy-list" aria-live="polite">
+            <li class="strategy-list-empty">Calculating strategy rankings…</li>
+          </ol>
+          <p class="strategy-disclaimer">The highest-ranked qualifying method is shown above. A ranking is not a guarantee of results; WAIT means no method reached the minimum score.</p>
+        </section>
 
         <section class="chart-card panel" id="market-chart" aria-labelledby="chart-title">
           <div class="panel-heading chart-heading">

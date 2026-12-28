@@ -69,11 +69,12 @@ test("signal history returns prior BUY/SELL plans calculated from 15-minute cand
     await signalHistoryHandler({ method: "GET" }, response);
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers["Cache-Control"], "public, s-maxage=900, stale-while-revalidate=900");
-    assert.equal(response.body.signals[0].direction, "BUY");
-    assert.equal(response.body.signals[0].date, "2026-06-01");
-    assert.equal(response.body.signals[0].result, "Expired");
-    assert.ok(response.body.signals[0].targets.tp1 < response.body.signals[0].targets.tp2);
-    assert.ok(response.body.signals[0].targets.tp2 < response.body.signals[0].targets.tp3);
+    const signal = response.body.signals.find((item) => item.date === "2026-06-01");
+    assert.ok(signal);
+    assert.equal(signal.direction, "BUY");
+    assert.equal(signal.result, "Expired");
+    assert.ok(signal.targets.tp1 < signal.targets.tp2);
+    assert.ok(signal.targets.tp2 < signal.targets.tp3);
   } finally {
     global.fetch = originalFetch;
     if (originalApiKey === undefined) delete process.env.TWELVE_DATA_API_KEY;

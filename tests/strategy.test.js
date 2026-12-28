@@ -35,7 +35,7 @@ for (const direction of ["BUY", "SELL"]) {
 }
 
 test("WAIT signal has no entry levels or targets", () => {
-  const candles = Array.from({ length: 30 }, (_, index) => ({
+  const candles = Array.from({ length: 60 }, (_, index) => ({
     time: 1700000000 + index * 900,
     open: 100,
     high: 100.1,
@@ -49,6 +49,31 @@ test("WAIT signal has no entry levels or targets", () => {
   assert.deepEqual(signal.targets, { tp1: null, tp2: null, tp3: null });
 });
 
+test("signal ranks all nine methods and selects the strongest qualifying setup", () => {
+  const signal = calculateSignal(makeCandles("BUY"));
+  assert.equal(signal.rankedStrategies.length, 9);
+  assert.deepEqual(
+    signal.rankedStrategies.map((candidate) => candidate.name).sort(),
+    [
+      "ATR trend / volatility",
+      "Bollinger Bands",
+      "EMA 9/21 + RSI",
+      "MACD",
+      "Moving-average ribbon",
+      "Price action / candlestick",
+      "Support and resistance",
+      "Stochastic RSI",
+      "Supertrend"
+    ].sort()
+  );
+  assert.equal(signal.direction, "BUY");
+  assert.equal(signal.selectedStrategy, signal.rankedStrategies.find((candidate) => candidate.direction !== "WAIT").name);
+  assert.ok(signal.setupScore >= signal.minimumSignalScore);
+  assert.ok(signal.rankedStrategies.every((candidate, index, ranked) =>
+    index === 0 || ranked[index - 1].score >= candidate.score
+  ));
+});
+
 test("invalid candle input is rejected", () => {
-  assert.throws(() => calculateSignal([{ time: 1, open: 1, high: 1, low: 1, close: 1 }]), /At least 22/);
+  assert.throws(() => calculateSignal([{ time: 1, open: 1, high: 1, low: 1, close: 1 }]), /At least 60/);
 });

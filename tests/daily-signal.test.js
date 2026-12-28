@@ -84,7 +84,10 @@ test("daily endpoint emails a qualifying trade with all three targets", async ()
     }, response);
     assert.equal(response.statusCode, 200);
     assert.equal(response.body.direction, "BUY");
-    assert.match(sentEmail.text, /15-minute strategy/);
+    assert.ok(response.body.selectedStrategy);
+    assert.ok(response.body.setupScore >= 65);
+    assert.match(sentEmail.text, /ranked 15-minute strategy scan/);
+    assert.match(sentEmail.text, /Ranked strategy scan/);
     assert.deepEqual(sentEmail.to, ["recipient@example.com"]);
     assert.match(sentEmail.text, /TP1 \(1R\):/);
     assert.match(sentEmail.text, /TP2 \(2R\):/);

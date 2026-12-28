@@ -98,9 +98,42 @@ function setIndicatorResult(elementId, status, label) {
   element.classList.toggle("fail", status === "fail");
 }
 
+function renderStrategyRankings(strategies) {
+  const list = document.getElementById("strategy-list");
+  list.replaceChildren();
+  for (const [index, strategy] of strategies.entries()) {
+    const item = document.createElement("li");
+    item.className = `strategy-item ${strategy.direction.toLowerCase()}${index === 0 && strategy.score > 0 ? " is-top-ranked" : ""}`;
+
+    const rank = document.createElement("span");
+    rank.className = "strategy-rank";
+    rank.textContent = String(index + 1).padStart(2, "0");
+
+    const details = document.createElement("div");
+    details.className = "strategy-details";
+    const name = document.createElement("strong");
+    name.textContent = strategy.name;
+    const reason = document.createElement("span");
+    reason.textContent = strategy.reason;
+    details.append(name, reason);
+
+    const direction = document.createElement("span");
+    direction.className = `strategy-direction ${strategy.direction.toLowerCase()}`;
+    direction.textContent = strategy.direction;
+
+    const score = document.createElement("span");
+    score.className = "strategy-score";
+    score.textContent = strategy.score ? `${strategy.score} / 100` : "—";
+
+    item.append(rank, details, direction, score);
+    list.appendChild(item);
+  }
+}
+
 function renderSignal(signal, { demo = false } = {}) {
   lastSignal = signal;
   lastSignalIsDemo = demo;
+  if (Array.isArray(signal.rankedStrategies)) renderStrategyRankings(signal.rankedStrategies);
   const date = new Date(signal.time * 1000);
   const status = document.getElementById("signal-status");
   status.classList.remove("buy-status", "sell-status", "wait-status");
@@ -108,15 +141,17 @@ function renderSignal(signal, { demo = false } = {}) {
   document.getElementById("status-icon").textContent = signal.direction === "BUY" ? "↑" : signal.direction === "SELL" ? "↓" : "–";
   document.getElementById("signal-direction").textContent = signal.direction;
   document.getElementById("signal-summary").textContent = signal.direction === "BUY"
-    ? `Entry at the confirmed ${SIGNAL_INTERVAL_MINUTES}m candle close`
+    ? `${signal.selectedStrategy} · setup score ${signal.setupScore}/100`
     : signal.direction === "SELL"
-      ? `Entry at the confirmed ${SIGNAL_INTERVAL_MINUTES}m candle close`
-      : "No entry until EMA crossover and RSI align";
+      ? `${signal.selectedStrategy} · setup score ${signal.setupScore}/100`
+      : signal.topCandidate && signal.topCandidate.direction !== "WAIT"
+        ? `Best: ${signal.topCandidate.name} · ${signal.topCandidate.score}/100 (minimum ${signal.minimumSignalScore})`
+        : "No directional setup met the minimum score";
   document.getElementById("status-badge").textContent = demo && signal.direction !== "WAIT"
     ? "SAMPLE ONLY"
     : signal.direction === "WAIT"
-      ? "NO TRADE"
-      : "SETUP READY";
+      ? "WAIT"
+      : "TOP RANKED";
   document.getElementById("entry-label").textContent = signal.direction === "WAIT" ? "NO ENTRY" : `${signal.direction} ENTRY`;
   document.getElementById("entry-price").textContent = formatPrice(signal.direction === "WAIT" ? null : signal.entry);
   const entryInstruction = document.getElementById("entry-instruction");
@@ -124,7 +159,9 @@ function renderSignal(signal, { demo = false } = {}) {
   entryInstruction.textContent = signal.direction === "WAIT"
     ? demo
       ? "DEMO DATA ONLY · No live entry price is available."
-      : "WAIT · No entry until a fresh EMA crossover and RSI confirmation."
+      : signal.topCandidate && signal.topCandidate.direction !== "WAIT"
+        ? `WAIT · Best setup scored ${signal.topCandidate.score}/100; minimum is ${signal.minimumSignalScore}.`
+        : "WAIT · No strategy has a qualifying directional setup."
     : `${demo ? "DEMO ONLY · " : ""}${signal.direction} at ${formatPrice(signal.entry)} on the confirmed ${SIGNAL_INTERVAL_MINUTES}m signal-candle close.`;
   document.getElementById("stop-price").textContent = formatPrice(signal.stop);
   document.getElementById("tp1-price").textContent = formatPrice(signal.targets.tp1);
@@ -152,16 +189,19 @@ function renderSignal(signal, { demo = false } = {}) {
   document.getElementById("ema21-value").textContent = numberFormat.format(signal.ema21);
   document.getElementById("rsi-value").textContent = signal.rsi.toFixed(1);
   document.getElementById("ema-cross-description").textContent = signal.crossedUp
-    ? "Bullish cross on latest candle"
+    ? "Bullish EMA 9/21 cross"
     : signal.crossedDown
-      ? "Bearish cross on latest candle"
+      ? "Bearish EMA 9/21 cross"
       : signal.ema9 > signal.ema21
-        ? "EMA 9 above EMA 21 · no fresh cross"
-        : "EMA 9 below EMA 21 · no fresh cross";
-  const emaPass = signal.crossedUp || signal.crossedDown;
+        ? "EMA 9 above EMA 21"
+        : "EMA 9 below EMA 21";
+  const emaPass = (signal.ema9 > signal.ema21 && signal.buyRsi) ||
+    (signal.ema9 < signal.ema21 && signal.sellRsi);
   document.getElementById("ema-cross-icon").textContent = emaPass ? "✓" : "·";
-  document.getElementById("ema-cross-icon").className = `check-indicator ${emaPass ? "passed" : ""}`;
-  setIndicatorResult("ema-result", emaPass ? "pass" : "", emaPass ? (signal.crossedUp ? "BULLISH" : "BEARISH") : "WAIT");
+  document.getElementById("ema-cross-icon").className = `check-indicator ${emaPass ? "passed" : "failed"}`;
+  setIndicatorResult("ema-result", emaPass ? "pass" : "fail", emaPass
+    ? signal.ema9 > signal.ema21 ? "BULLISH" : "BEARISH"
+    : "FILTERED");
   const rsiPass = signal.direction === "BUY" ? signal.buyRsi : signal.direction === "SELL" ? signal.sellRsi : signal.rsi > 30 && signal.rsi < 70;
   document.getElementById("rsi-icon").textContent = rsiPass ? "✓" : "!";
   document.getElementById("rsi-icon").className = `check-indicator ${rsiPass ? "passed" : "failed"}`;
